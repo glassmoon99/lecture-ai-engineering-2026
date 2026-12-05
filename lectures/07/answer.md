@@ -7,20 +7,96 @@
 - STEP 3 の plan の最後の行：
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
-```text
+```
++ resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "brxEawySDbKyPxuBaYHMWxOTTst568fAsfmeVyulcu0="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::801829805030:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
 - STEP 4 の apply の最後の行：
+     Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+
+     Outputs:
+
+     api_gateway_url = "https://fk2r9yxmwi.execute-api.us-east-1.amazonaws.com/prod/"
+     aws_account_id = "230372368594"
+     aws_region = "us-east-1"
+     chat_api_endpoint = "https://fk2r9yxmwi.execute-api.us-east-1.amazonaws.com/prod/chat"
+     chat_lambda_function_name = "simplechat-chat"
+     cloudfront_distribution_id = "EQS39XDYHPLP1"
+     cloudfront_url = "https://d2f7wy1r9bfm6f.cloudfront.net"
+     model_id = "us.amazon.nova-lite-v1:0"
+     user_pool_client_id = "1aaolorkblrgr85c55vcdfukp5"
+     user_pool_id = "us-east-1_ygQRUwttx"
+     website_bucket_name = "simplechat-web-baac4bd38fd9acf652287d97d7"
 - STEP 4 の `cloudfront_distribution_id`：
+     cloudfront_distribution_id = "EQS39XDYHPLP1"     
 - STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+     curl -i -X POST "$(terraform output -raw chat_api_endpoint)" -H 'Content-Type: application/json' -d '{"message":"hello","conversationHistory":[]}'
+     HTTP/2 401 
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
-
-```text
-
 ```
-
+     aws logs tail "/aws/lambda/$(terraform output -raw chat_lambda_function_name)" --since 10m --filter-pattern '?"Using model" ?"Bedrock response" ?REPORT'
+     2026-12-05T16:09:21.592000+00:00 2026/12/05/[$LATEST]86a7bc003ed3415aae35bfadbc6f5b98 Using model: us.amazon.nova-lite-v1:0
+     2026-12-05T16:09:25.566000+00:00 2026/12/05/[$LATEST]86a7bc003ed3415aae35bfadbc6f5b98 Bedrock response: {"output": {"message": {"content": [{"text": "こんにちはは、日本語で「Hello」や「Hi」を意味します。これは、日本語で誰かと挨拶をするときによ く使われるフレーズです。\n\nもし、他に質問や話したいことがあれば、どうぞお知らせください。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 4, "outputTokens": 56, "totalTokens": 60, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+     2026-12-05T16:09:25.568000+00:00 2026/12/05/[$LATEST]86a7bc003ed3415aae35bfadbc6f5b98 REPORT RequestId: cebe0f96-4fd0-4ff0-b561-beb8cafaaa28      Duration: 5803.78 ms    Billed Duration: 6153 ms        Memory Size: 128 MB     Max Memory Used: 92 MB    Init Duration: 348.59 ms
+     2026-12-05T16:10:26.711000+00:00 2026/12/05/[$LATEST]86a7bc003ed3415aae35bfadbc6f5b98 Using model: us.amazon.nova-lite-v1:0
+     2026-12-05T16:10:28.084000+00:00 2026/12/05/[$LATEST]86a7bc003ed3415aae35bfadbc6f5b98 Bedrock response: {"output": {"message": {"content": [{"text": "\"Bedrock\" という言葉は、日本語では「岩盤」や「基盤」と訳されることがあります。この言葉は、いくつかの異なる文脈で使用されています：\n\n1. **地質学**:\n   - 地球の表面の下に広がる岩石層を指します。これは、土壌やその 他の堆積物が堆積する前に存在している固体岩石層のことです。\n\n2. **比喩的意味**:\n   - 基盤や根本的な部分を意味することも あります。例えば、組織やシステムの基盤的要素を指すことができます。\n\n3. **ゲーム**:\n   - マイクロソフトのゲームエンジン である「Bedrock Edition」は、Minecraftのバージョンのひとつです。\n\nもし特定の文脈や用途について詳しく知りたい場合は、もう少し情報を提供していただけると助かります。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 66, "outputTokens": 194, "totalTokens": 260, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+     2026-12-05T16:10:28.086000+00:00 2026/12/05/[$LATEST]86a7bc003ed3415aae35bfadbc6f5b98 REPORT RequestId: 87faf7eb-ae87-4db0-be84-15c02b6826be      Duration: 1377.87 ms    Billed Duration: 1378 ms        Memory Size: 128 MB     Max Memory Used: 92 MB
+     2026-12-05T16:10:50.085000+00:00 2026/12/05/[$LATEST]86a7bc003ed3415aae35bfadbc6f5b98 Using model: us.amazon.nova-lite-v1:0
+     2026-12-05T16:10:53.710000+00:00 2026/12/05/[$LATEST]86a7bc003ed3415aae35bfadbc6f5b98 Bedrock response: {"output": {"message": {"content": [{"text": "AWS Bedrock は、Amazon Web Services (AWS) が提供する新しい人工知能 (AI) と機械学習 (ML) サービスです。このサービスは、開発者が人工知能モデルを構築、訓練、デプロイするためのプラットフォームを提供します。\n\n### AWS Bedrockの特徴\n\n1. **汎用AIモデル**:\n   - 幅広いタスクに対応する汎用的なAIモデルを提供します。これにより、開発者は特定のタスクに対してカスタムモデルを訓練する必要なく、すでに訓練されたモデルを活用できます。\n\n2. **カスタムモデルの開発**:\n   - 開発者は、自身のデータセットを使用してカスタムAIモデルを訓練し、デプロイすることもできます。これにより、特定のビジネスニ ーズに合わせてモデルを調整することが可能です。\n\n3. **簡単なAPIインターフェース**:\n   - 開発者がAIモデルと簡単に対話できるように設計されたAPIを提供します。これにより、AI機能をアプリケーションやサービスに組み込みやすくなります。\n\n4. **安全性とコンプライアンス**:\n   - AWSの他のサービスと同様に、Bedrockは高い安全性とコンプライアンスを提供します。データの保護、アクセス管理、監査機能などが含まれます。\n\n5. **スケーラビリティ**:\n   - 高スケーラビリティをサポートし、大規模なデータセ ットや複雑なモデルを扱うことができます。これにより、大規模なアプリケーションにも適しています。\n\n### 主な機能\n\n- **モデルの訓練とデプロイ**: カスタムモデルを訓練し、簡単にデプロイできます。\n- **バッチ予測**: バッチ処理をサポートし、大量のデータに対して予測を行うことができます。\n- **リアルタイム予測**: リアルタイムでデータに対して予測を行うことができます。\n- **モデルのモニタリングと管理**: モデルのパフォーマンスを監視し、必要に応じて調整することができます。\n\n### 使用例\n\n- **自然言語処理**: テキスト分析、翻訳、感情分析などのタスクに利用できます。\n- **コンピュータービジョン**: 画像分析、オブジェクト検出、画像生成などのタスクに利用できます。\n- **カスタムアプリケーション**: ビジネス固有のニーズに合わせたAI"}], "role": "assistant"}}, "stopReason": "max_tokens", "usage": {"inputTokens": 272, "outputTokens": 512, "totalTokens": 784, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+     2026-12-05T16:10:53.712000+00:00 2026/12/05/[$LATEST]86a7bc003ed3415aae35bfadbc6f5b98 REPORT RequestId: fc992530-6c3e-4ef1-b2a0-f2c48b66c3c4      Duration: 3626.95 ms    Billed Duration: 3627 ms        Memory Size: 128 MB     Max Memory Used: 92 MB
+```
 - 気づき・疑問：
+     teraformを利用したため、GUIを利用する事なく環境構築が構築できた。
+     画面を作成・配信するDCN、S3や認証基盤であるCognito、LLMをAPI経由で利用するAPI Gateway、Lambda、Bedrockと
+     利用者から見ると大きく3つの流れがある事が分かった。
+     フロントエンドとしてCDNを使い、そのコンテンツがS3にあるのは理解できましたが、入力した値がどの様にAPI側に渡されるのかが疑問だったが
+     ブラウザからAPI Gatewayに入力値をポストしている事がわかった事も新たな気づきだった。
+     
 
 ## 宿題
 
