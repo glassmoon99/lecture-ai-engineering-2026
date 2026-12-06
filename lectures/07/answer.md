@@ -92,7 +92,7 @@
 ```
 - 気づき・疑問：
      teraformを利用したため、GUIを利用する事なく環境構築が構築できた。
-     画面を作成・配信するDCN、S3や認証基盤であるCognito、LLMをAPI経由で利用するAPI Gateway、Lambda、Bedrockと
+     画面を作成・配信するCDN、S3や認証基盤であるCognito、LLMをAPI経由で利用するAPI Gateway、Lambda、Bedrockと
      利用者から見ると大きく3つの流れがある事が分かった。
      フロントエンドとしてCDNを使い、そのコンテンツがS3にあるのは理解できましたが、入力した値がどの様にAPI側に渡されるのかが疑問だったが
      ブラウザからAPI Gatewayに入力値をポストしている事がわかった事も新たな気づきだった。
@@ -134,14 +134,14 @@
           出力：300,000 × 90 × $0.24 ÷ 1,000,000 = $6.48
           合計：$6.66／月
 
-          |サービス	|概算	|月額|
-          |Bedrock	|入力10・出力90トークン、30万回	|$6.66|
-          |Lambda	|30万回、128MB、平均4秒	|$2.56|
-          |API Gateway（REST）	|30万回: $1.05 ＋ 約0.56GBの応答転送: 約$0.05	|$1.10|
-          |CloudFront	|約6.6GB転送: 約$0.56 ＋ 約24,000リクエスト: 約$0.02	|$0.58|
-          |S3	|約13,200 GET と約1.1MB保存	|約$0.01未満|
-          |CloudWatch Logs	|約1.2GB取り込み: $0.60 ＋保持分: 約$0.01	|$0.61|
-          |合計	|	|約$11.51/月|
+          | サービス	| 概算	| 月額 |
+          | Bedrock	| 入力10・出力90トークン、30万回	| $6.66 |
+          | Lambda	| 30万回、128MB、平均4秒	| $2.56 |
+          | API Gateway（REST）	| 30万回: $1.05 ＋ 約0.56GBの応答転送: 約$0.05	| $1.10 |
+          | CloudFront	| 約6.6GB転送: 約$0.56 ＋ 約24,000リクエスト: 約$0.02	| $0.58 |
+          | S3	| 約13,200 GET と約1.1MB保存	| 約$0.01未満 |
+          | CloudWatch Logs	| 約1.2GB取り込み: $0.60 ＋保持分: 約$0.01	| $0.61 |
+          | 合計	|	| 約$11.51/月 |
 
 - AI ツールを使った箇所と、自分で確かめた範囲：
      AIツールでは、「役割表と構成」の情報と`terraform state list`とのマッピングや前提条件を変更した際の月額表算出。
@@ -242,7 +242,7 @@
 
      # 戻した結果：
      無事、モデルの変更が可能（Changeとして記録）
-     
+
           terraform apply day7-replanned.tfplan
           aws_lambda_function.chat: Modifying... [id=simplechat-chat]
           aws_lambda_function.chat: Modifications complete after 8s [id=simplechat-chat]
@@ -298,6 +298,8 @@
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
+- 片付けの状況：済
 - `terraform destroy` の最後の行：
+     Destroy complete! Resources: 36 destroyed.
 - state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+     バケット simplechat-tfstate-xxxxxxxxxxxxx-us-east-1 を削除しました。
