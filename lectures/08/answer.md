@@ -97,8 +97,9 @@
 
 - 取り組んだレベル：基礎 / 実装
 - やったこと：
-    # 基礎　予備モデルとしてgemini-3.1-flash-liteを利用し、3回計測
-    # 実装
+    # 基礎　予備モデルとしてgemini-3.1-flash-liteを利用し、3回計測。
+    # 実装 ゲートにルールを1つ追加し、回答に書いた「第N回・PDF p.N」のページが、その質問で検索したページに本当に含まれているか（検索していないページを出典にしていないか）を確かめるルールを設定。
+    
 - 結果：
     # 基礎　
     ## 予備モデル変更：[判定] 合格：退行ケースはすべて合格しました。そのため品質面で予備モデルとしての利用は、可能だと判断できる。但し、応答時間が長くなることを受容する必要がある。
@@ -142,7 +143,7 @@
         vscode ➜ /workspaces/aie-exercises (lec08) $ uv run python -c "from app.gate import check_answer; print(check_answer('固定します（第2回・PDF p.99）', ['search_materials'], [], 2, {(2, 52)}))"
          {'citation': True, 'searched': True, 'no_search_error': True, 'expected_lecture': True, 'cited_pages_retrieved': False}
 
-    ## 対応テスト:[判定] 合格：退行ケースはすべて合格しました
+    ## 対応テスト:[判定] 合格：退行ケースはすべて合格しました。
     uv run --with mlflow==3.18.0 python -m app.gate --name ルールを追加
         [条件] モデル gemini-3.5-flash-lite ／ 指示 b922c00126d0 ／ 評価セット data/eval/lec08_regression.jsonl v1 ／ コミット 2f9643c（未コミットの変更あり）
         [段階0] テストを実行します（LLM を呼びません）
@@ -171,4 +172,3 @@
     実装では、出典から取り出されていたページが、すべて `retrieved` に含まれていれば合格とするルールをgate.pyに追加した。
     最終確認では、合格として出力されたが、出典元の情報がretrievedに含まれていない場合、単に合格とするのは課題できないかと感じた。
     Retrievedに含まれていない過去との捕捉情報、もしくは、自動的に含めるという改善も今後は必要ではないかと感じた。
-
